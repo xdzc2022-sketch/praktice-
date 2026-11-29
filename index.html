@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>বিসমিল্লাহ মুদি দোকান - অনলাইন বাজার</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; }
+  header { background: #008037; color: white; padding: 15px; text-align: center; }
+  .controls { display: flex; justify-content: center; gap: 10px; padding: 15px; background: #fff; flex-wrap: wrap; }
+  input, select, button { padding: 8px 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+  button { background: #008037; color: white; border: none; cursor: pointer; }
+  button:hover { background: #00662c; }
+  .container { display: flex; flex-wrap: wrap; padding: 15px; gap: 20px; max-width: 1100px; margin: auto; }
+  .products { flex: 2; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+  .card { background: white; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  .emoji { font-size: 40px; }
+  .cart { flex: 1; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); min-width: 260px; height: fit-content; }
+  .cart-item { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 8px 0; font-size: 14px; }
+  .checkout input { width: 92%; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h2>🛒 বিসমিল্লাহ মুদি দোকান</h2>
+  <p>সতেজ পণ্য, সেরা দামে ঘরের দরজায়</p>
+</header>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="পণ্য খুঁজুন (যেমন: চাল, তেল)..." onkeyup="renderProducts()">
+  <select id="category" onchange="renderProducts()">
+    <option value="all">সব ক্যাটাগরি</option>
+    <option value="chal">চাল ও ডাল</option>
+    <option value="tel">তেল ও মশলা</option>
+    <option value="sobji">কাঁচাবাজার</option>
+  </select>
+</div>
+
+<div class="container">
+  <div class="products" id="product-list"></div>
+
+  <div class="cart">
+    <h3>🛍️ আপনার বাজারের ব্যাগ</h3>
+    <div id="cart-items"><p style="color:gray;">ব্যাগ খালি আছে</p></div>
+    <h4>মোট বিল: <span id="total">0</span> ৳</h4>
+    <div class="checkout">
+      <input type="text" id="cname" placeholder="আপনার নাম">
+      <input type="text" id="caddress" placeholder="ঠিকানা (যেমন: সদর রোড, বরিশাল)">
+      <input type="text" id="cphone" placeholder="মোবাইল নম্বর (017...)">
+      <button style="width:100%;" onclick="placeOrder()">অর্ডার কনফার্ম করুন (COD)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const items = [
+    { id: 1, name: "মিনিকেট চাল (১ কেজি)", price: 75, cat: "chal", icon: "🌾" },
+    { id: 2, name: "মসুর ডাল (১ কেজি)", price: 130, cat: "chal", icon: "🍲" },
+    { id: 3, name: "সয়াবিন তেল (১ লিটার)", price: 165, cat: "tel", icon: "🍾" },
+    { id: 4, name: "দেশি পেঁয়াজ (১ কেজি)", price: 90, cat: "sobji", icon: "🧅" },
+    { id: 5, name: "আলু (১ কেজি)", price: 55, cat: "sobji", icon: "🥔" },
+    { id: 6, name: "হলুদের গুঁড়া (২০০ গ্রাম)", price: 80, cat: "tel", icon: "🌶️" }
+  ];
+
+  let cart = [];
+
+  function renderProducts() {
+    const search = document.getElementById("search").value.toLowerCase();
+    const cat = document.getElementById("category").value;
+    const list = document.getElementById("product-list");
+    list.innerHTML = "";
+
+    items.filter(p => (cat === "all" || p.cat === cat) && p.name.includes(search))
+      .forEach(p => {
+        list.innerHTML += `
+          <div class="card">
+            <div class="emoji">${p.icon}</div>
+            <h4>${p.name}</h4>
+            <p>দাম: <b>${p.price} ৳</b></p>
+            <button onclick="addToCart(${p.id})">+ ব্যাগে যোগ করুন</button>
+          </div>`;
+      });
+  }
+
+  function addToCart(id) {
+    const item = items.find(p => p.id === id);
+    cart.push(item);
+    updateCart();
+  }
+
+  function removeFromCart(index) {
+    cart.splice(index, 1);
+    updateCart();
+  }
+
+  function updateCart() {
+    const cartDiv = document.getElementById("cart-items");
+    let total = 0;
+    cartDiv.innerHTML = cart.length ? "" : '<p style="color:gray;">ব্যাগ খালি আছে</p>';
+    
+    cart.forEach((item, index) => {
+      total += item.price;
+      cartDiv.innerHTML += `
+        <div class="cart-item">
+          <span>${item.name} (${item.price}৳)</span>
+          <button style="background:red; padding:2px 6px;" onclick="removeFromCart(${index})">X</button>
+        </div>`;
+    });
+    document.getElementById("total").innerText = total;
+  }
+
+  function placeOrder() {
+    const name = document.getElementById("cname").value;
+    const address = document.getElementById("caddress").value;
+    const phone = document.getElementById("cphone").value;
+
+    if (!cart.length) return alert("আগে ব্যাগে কিছু পণ্য যোগ করুন!");
+    if (!name || !address || !phone) return alert("অনুগ্রহ করে নাম, ঠিকানা ও মোবাইল নম্বর দিন!");
+
+    alert(`ধন্যবাদ ${name}!\nআপনার ${document.getElementById("total").innerText} টাকার অর্ডারটি সফল হয়েছে।\nশীঘ্রই ${address} ঠিকানায় ডেলিভারি পাঠানো হবে।`);
+    cart = [];
+    updateCart();
+  }
+
+  renderProducts();
+</script>
+
+</body>
+</html>
